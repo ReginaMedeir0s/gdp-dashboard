@@ -414,4 +414,13 @@ if st.button("Gerar relatório PDF"):
         file_name="relatorio_postos.pdf",
         mime="application/pdf"
     )
+    st.markdown(
+    """
+    <div style='text-align: center; color: gray; font-size: 14px;'>
+        Desenvolvido pela Diretoria Administrativa<br>
+        Instituto de Cidadania Digital Félix Pacheco
+    </div>
+    """,
+    unsafe_allow_html=True
+)
 
