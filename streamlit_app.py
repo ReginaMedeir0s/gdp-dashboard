@@ -309,47 +309,109 @@ df_tabela = df[
     ]
 ]
 
-st.header('GDP over time', divider='gray')
+st.subheader("Tabela de Postos")
 
-''
-
-st.line_chart(
-    filtered_gdp_df,
-    x='Year',
-    y='GDP',
-    color='Country Code',
+st.dataframe(
+    df_tabela,
+    use_container_width=True
 )
 
-''
-''
+
+# =========================
+# DOWNLOAD PDF
+# =========================
+
+st.divider()
+
+if st.button("Gerar relatório PDF"):
+
+    pdf_buffer = BytesIO()
+
+    doc = SimpleDocTemplate(
+        pdf_buffer,
+        pagesize=landscape(A4),
+        rightMargin=20,
+        leftMargin=20,
+        topMargin=20,
+        bottomMargin=20
+    )
+
+    styles = getSampleStyleSheet()
+
+    elementos = []
+
+    titulo = Paragraph(
+        "Relatório de Postos de Identificação",
+        styles["Title"]
+    )
+
+    elementos.append(titulo)
+
+    elementos.append(Spacer(1, 12))
+
+    filtros_texto = f"""
+    Território: {territorio}<br/>
+    Tipo de posto: {tipo_posto}<br/>
+    Central de emissão: {central}<br/>
+    Quantidade total de postos: {len(df)}<br/>
+    Municípios com posto digital: {municipios_digitais} de {TOTAL_MUNICIPIOS_ESTADO}<br/>
+    Cobertura digital estadual: {percentual_digital:.1f}%
+    """
+
+    filtros = Paragraph(
+        filtros_texto,
+        styles["BodyText"]
+    )
+
+    elementos.append(filtros)
+
+    elementos.append(Spacer(1, 12))
+
+    dados_tabela = [[
+        "Nº",
+        "Município",
+        "Central de Emissão",
+        "Tipo de Posto"
+    ]]
+
+    for indice, row in df.iterrows():
+
+        dados_tabela.append([
+            str(indice),
+            str(row["Cidade"]),
+            str(row["Central de Emissão"]),
+            str(row["Forma de coleta"])
+        ])
+
+    tabela = Table(
+        dados_tabela,
+        colWidths=[40, 180, 180, 140]
+    )
+
+    tabela.setStyle(TableStyle([
+
+        ("BACKGROUND", (0, 0), (-1, 0), colors.grey),
+
+        ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+
+        ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+
+        ("FONTSIZE", (0, 0), (-1, -1), 9),
+
+        ("GRID", (0, 0), (-1, -1), 1, colors.black),
+
+        ("BOTTOMPADDING", (0, 0), (-1, 0), 8),
+
+    ]))
+
+    elementos.append(tabela)
+
+    doc.build(elementos)
+
+    st.download_button(
+        label="Baixar PDF",
+        data=pdf_buffer.getvalue(),
+        file_name="relatorio_postos.pdf",
+        mime="application/pdf")
 
 
-first_year = gdp_df[gdp_df['Year'] == from_year]
-last_year = gdp_df[gdp_df['Year'] == to_year]
-
-st.header(f'GDP in {to_year}', divider='gray')
-
-''
-
-cols = st.columns(4)
-
-for i, country in enumerate(selected_countries):
-    col = cols[i % len(cols)]
-
-    with col:
-        first_gdp = first_year[first_year['Country Code'] == country]['GDP'].iat[0] / 1000000000
-        last_gdp = last_year[last_year['Country Code'] == country]['GDP'].iat[0] / 1000000000
-
-        if math.isnan(first_gdp):
-            growth = 'n/a'
-            delta_color = 'off'
-        else:
-            growth = f'{last_gdp / first_gdp:,.2f}x'
-            delta_color = 'normal'
-
-        st.metric(
-            label=f'{country} GDP',
-            value=f'{last_gdp:,.0f}B',
-            delta=growth,
-            delta_color=delta_color
-        )
