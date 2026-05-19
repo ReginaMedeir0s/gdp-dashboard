@@ -142,7 +142,7 @@ with col3:
 with col4:
 
     categoria_posto = st.selectbox(
-        "Categoria do Posto",
+        "Convênio",
         ["Todos"] + sorted(
             df["Posto"]
             .dropna()
