@@ -446,7 +446,7 @@ if st.button("Gerar relatório PDF"):
 
 st.markdown(
     """
-    <div style='text-align: center; color: gray; font-size: 14px;'>
+    <div style='text-align: left; color: gray; font-size: 14px;'>
         Desenvolvido pela Diretoria Administrativa<br>
         Gerência de Logística, Abastecimento e Serviços<br>
         Instituto de Cidadania Digital Félix Pacheco
