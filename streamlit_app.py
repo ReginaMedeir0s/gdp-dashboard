@@ -288,7 +288,6 @@ for _, row in df.iterrows():
     popup = f"""
     <b>{row['Cidade']}</b><br>
     <b>Posto:</b> {row['Posto']}<br>
-    <b>Categoria:</b> {row['POSTO']}<br>
     <b>Coleta:</b> {row['Forma de coleta']}<br>
     <b>Central:</b> {row['Central de Emissão']}
     """
