@@ -1,4 +1,3 @@
-
 import streamlit as st
 import pandas as pd
 import folium
@@ -70,6 +69,7 @@ def carregar_dados():
         [
             "Cidade",
             "Posto",
+            "POSTO",
             "Endereço",
             "Localização google maps",
             "Forma de coleta",
@@ -97,7 +97,7 @@ st.subheader("Unidades de Serviços Digitais")
 # FILTROS
 # =========================
 
-col1, col2, col3 = st.columns(3)
+col1, col2, col3, col4 = st.columns(4)
 
 with col1:
 
@@ -135,6 +135,18 @@ with col3:
         )
     )
 
+with col4:
+
+    categoria_posto = st.selectbox(
+        "Categoria do Posto",
+        ["Todos"] + sorted(
+            df["POSTO"]
+            .dropna()
+            .astype(str)
+            .unique()
+        )
+    )
+
 
 # =========================
 # APLICAR FILTROS
@@ -156,6 +168,12 @@ if central != "Todos":
 
     df = df.query(
         "`Central de Emissão` == @central"
+    )
+
+if categoria_posto != "Todos":
+
+    df = df.query(
+        "`POSTO` == @categoria_posto"
     )
 
 
@@ -271,6 +289,7 @@ for _, row in df.iterrows():
     popup = f"""
     <b>{row['Cidade']}</b><br>
     <b>Posto:</b> {row['Posto']}<br>
+    <b>Categoria:</b> {row['POSTO']}<br>
     <b>Coleta:</b> {row['Forma de coleta']}<br>
     <b>Central:</b> {row['Central de Emissão']}
     """
@@ -303,6 +322,7 @@ df_tabela = df[
     [
         "Cidade",
         "Posto",
+        "POSTO",
         "Forma de coleta",
         "Central de Emissão",
         "Territórios de Desenvolvimento"
@@ -353,6 +373,7 @@ if st.button("Gerar relatório PDF"):
     Território: {territorio}<br/>
     Tipo de posto: {tipo_posto}<br/>
     Central de emissão: {central}<br/>
+    Categoria do posto: {categoria_posto}<br/>
     Quantidade total de postos: {len(df)}<br/>
     Municípios com posto digital: {municipios_digitais} de {TOTAL_MUNICIPIOS_ESTADO}<br/>
     Cobertura digital estadual: {percentual_digital:.1f}%
@@ -371,7 +392,8 @@ if st.button("Gerar relatório PDF"):
         "Nº",
         "Município",
         "Central de Emissão",
-        "Tipo de Posto"
+        "Tipo de Coleta",
+        "Categoria"
     ]]
 
     for indice, row in df.iterrows():
@@ -380,12 +402,13 @@ if st.button("Gerar relatório PDF"):
             str(indice),
             str(row["Cidade"]),
             str(row["Central de Emissão"]),
-            str(row["Forma de coleta"])
+            str(row["Forma de coleta"]),
+            str(row["POSTO"])
         ])
 
     tabela = Table(
         dados_tabela,
-        colWidths=[40, 180, 180, 140]
+        colWidths=[40, 170, 170, 140, 140]
     )
 
     tabela.setStyle(TableStyle([
@@ -412,6 +435,5 @@ if st.button("Gerar relatório PDF"):
         label="Baixar PDF",
         data=pdf_buffer.getvalue(),
         file_name="relatorio_postos.pdf",
-        mime="application/pdf")
-
-
+        mime="application/pdf"
+    )
