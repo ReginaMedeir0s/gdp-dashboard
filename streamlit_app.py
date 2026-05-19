@@ -447,6 +447,7 @@ if st.button("Gerar relatório PDF"):
 st.divider()
 
 st.caption(
-    "Desenvolvido pela Diretoria Administrativa "
+    "Desenvolvido pela Diretoria Administrativa"
+    "Gêrencia de Logística, Abastecimento e Serviços
     "- Instituto de Cidadania Digital Félix Pacheco"
 )
