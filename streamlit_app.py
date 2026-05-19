@@ -69,7 +69,6 @@ def carregar_dados():
         [
             "Cidade",
             "Posto",
-            "POSTO",
             "Endereço",
             "Localização google maps",
             "Forma de coleta",
@@ -140,7 +139,7 @@ with col4:
     categoria_posto = st.selectbox(
         "Categoria do Posto",
         ["Todos"] + sorted(
-            df["POSTO"]
+            df["Posto"]
             .dropna()
             .astype(str)
             .unique()
@@ -173,7 +172,7 @@ if central != "Todos":
 if categoria_posto != "Todos":
 
     df = df.query(
-        "`POSTO` == @categoria_posto"
+        "`Posto` == @categoria_posto"
     )
 
 
@@ -322,7 +321,6 @@ df_tabela = df[
     [
         "Cidade",
         "Posto",
-        "POSTO",
         "Forma de coleta",
         "Central de Emissão",
         "Territórios de Desenvolvimento"
