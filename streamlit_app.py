@@ -33,10 +33,15 @@ st.set_page_config(
 # LEITURA DOS DADOS
 # =========================
 
-@st.cache_data
+@st.cache_data(ttl=300)
+
 def carregar_dados():
 
-    df = pd.read_excel("mapa_global_atualizado.xlsx")
+    sheet_id = "1eyMwdrL2WUV08I36Zw8LkAxDmmtiihU5Z1_Dc23xzPg"
+
+    url = f"https://docs.google.com/spreadsheets/d/{sheet_id}/export?format=csv"
+
+    df = pd.read_csv(url)
 
     # =========================
     # PADRONIZAR COORDENADAS
