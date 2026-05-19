@@ -405,7 +405,7 @@ if st.button("Gerar relatório PDF"):
             str(row["Cidade"]),
             str(row["Central de Emissão"]),
             str(row["Forma de coleta"]),
-            str(row["POSTO"])
+            str(row["Posto"])
         ])
 
     tabela = Table(
