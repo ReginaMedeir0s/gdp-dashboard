@@ -448,6 +448,6 @@ st.divider()
 
 st.caption(
     "Desenvolvido pela Diretoria Administrativa"
-    "Gêrencia de Logística, Abastecimento e Serviços
+    "Gêrencia de Logística, Abastecimento e Serviços"
     "- Instituto de Cidadania Digital Félix Pacheco"
 )
