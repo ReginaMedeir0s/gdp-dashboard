@@ -439,3 +439,14 @@ if st.button("Gerar relatório PDF"):
         file_name="relatorio_postos.pdf",
         mime="application/pdf"
     )
+
+# =========================
+# CRÉDITOS
+# =========================
+
+st.divider()
+
+st.caption(
+    "Desenvolvido pela Diretoria Administrativa "
+    "- Instituto de Cidadania Digital Félix Pacheco"
+)
