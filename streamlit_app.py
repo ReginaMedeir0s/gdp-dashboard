@@ -104,7 +104,7 @@ def normalizar(texto):
     )
 
 # Cria coluna normalizada
-df["municipio_normalizado"] = df["Municipio"].apply(normalizar)
+df["municipio_normalizado"] = df["Cidade"].apply(normalizar)
 
 # =========================
 # TÍTULOS
