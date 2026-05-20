@@ -494,7 +494,7 @@ st.markdown(
     <div style='text-align: left; color: gray; font-size: 14px;'>
         Desenvolvido pela Diretoria Administrativa<br>
         Gerência de Logística, Abastecimento e Serviços<br>
-        Instituto de Cidadania Digital Félix Pacheco
+        Instituto de Cidadania Digital Félix Pacheco/SSP-PI
     </div>
     """,
     unsafe_allow_html=True
