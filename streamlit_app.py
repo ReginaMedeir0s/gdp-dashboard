@@ -17,7 +17,8 @@ from reportlab.platypus import (
 from reportlab.lib import colors
 from reportlab.lib.styles import getSampleStyleSheet
 from reportlab.lib.pagesizes import landscape, A4
-
+from unidecode import unidecode
+from rapidfuzz import process, fuzz
 
 # =========================
 # CONFIGURAÇÃO DA PÁGINA
@@ -88,6 +89,22 @@ def carregar_dados():
 
 df = carregar_dados()
 
+=============
+# Função para normalizar nomes
+=============
+
+def normalizar(texto):
+    if pd.isna(texto):
+        return ""
+
+    return (
+        unidecode(str(texto))
+        .lower()
+        .strip()
+    )
+
+# Cria coluna normalizada
+df["municipio_normalizado"] = df["Municipio"].apply(normalizar)
 
 # =========================
 # TÍTULOS
@@ -151,6 +168,35 @@ with col4:
         )
     )
 
+#===============
+# BUSCAR MUNICIPIO:
+#===============
+
+municipio_digitado = st.text_input("Pesquisar município")
+if municipio_digitado:
+
+    municipio_busca = normalizar(municipio_digitado)
+
+    municipios_lista = df["municipio_normalizado"].unique()
+
+    resultado = process.extractOne(
+        municipio_busca,
+        municipios_lista,
+        scorer=fuzz.ratio
+    )
+
+    if resultado and resultado[1] >= 80:
+
+        municipio_encontrado = resultado[0]
+
+        df = df[
+            df["municipio_normalizado"] == municipio_encontrado
+        ]
+
+    else:
+        st.warning("Município não encontrado.")
+
+municipio_digitado = st.text_input("Pesquisar município")
 
 # =========================
 # APLICAR FILTROS
