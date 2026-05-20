@@ -5,3 +5,5 @@ folium
 streamlit-folium
 openpyxl
 reportlab
+unidecode
+rapidfuzz
