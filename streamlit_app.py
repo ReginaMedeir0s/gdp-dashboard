@@ -89,9 +89,9 @@ def carregar_dados():
 
 df = carregar_dados()
 
-=============
+#=============
 # Função para normalizar nomes
-=============
+#=============
 
 def normalizar(texto):
     if pd.isna(texto):
