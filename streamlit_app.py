@@ -196,10 +196,6 @@ if municipio_digitado:
     else:
         st.warning("Município não encontrado.")
 
-municipio_digitado = st.text_input(
-    "Pesquisar município",
-    key="pesquisa_municipio"
-)
 
 # =========================
 # APLICAR FILTROS
