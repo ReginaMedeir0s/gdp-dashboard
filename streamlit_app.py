@@ -381,7 +381,13 @@ st.subheader("Tabela de Postos")
 
 st.dataframe(
     df_tabela,
-    use_container_width=True
+    use_container_width=True,
+    column_config={
+        "Localização google maps": st.column_config.LinkColumn(
+            "Localização",
+            display_text="📍 Abrir no Google Maps"
+        )
+    }
 )
 
 
