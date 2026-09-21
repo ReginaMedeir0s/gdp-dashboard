@@ -372,7 +372,8 @@ df_tabela = df[
         "Posto",
         "Forma de coleta",
         "Central de Emissão",
-        "Territórios de Desenvolvimento"
+        "Territórios de Desenvolvimento",
+        "Localização google maps"
     ]
 ]
 
