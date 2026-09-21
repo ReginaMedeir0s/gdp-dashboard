@@ -440,7 +440,8 @@ if st.button("Gerar relatório PDF"):
         "Município",
         "Central de Emissão",
         "Tipo de Coleta",
-        "Categoria"
+        "Categoria",
+        "Localização google maps"
     ]]
 
     for indice, row in df.iterrows():
@@ -451,6 +452,7 @@ if st.button("Gerar relatório PDF"):
             str(row["Central de Emissão"]),
             str(row["Forma de coleta"]),
             str(row["Posto"])
+            
         ])
 
     tabela = Table(
