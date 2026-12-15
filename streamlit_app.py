@@ -3,6 +3,7 @@ import pandas as pd
 import folium
 
 from io import BytesIO
+from xml.sax.saxutils import escape
 from folium.plugins import MarkerCluster
 from streamlit_folium import st_folium
 
@@ -401,7 +402,28 @@ st.dataframe(
 
 st.divider()
 
-if st.button("Gerar relatório PDF"):
+st.subheader("Relatório PDF")
+
+campos_pdf = {
+    "Nº": (None, 40),
+    "Município": ("Cidade", 150),
+    "Central de Emissão": ("Central de Emissão", 150),
+    "Tipo de Coleta": ("Forma de coleta", 120),
+    "Categoria": ("Posto", 120),
+    "Ano": ("Ano", 60),
+    "Localização google maps": ("Localização google maps", 180)
+}
+
+colunas_pdf = st.multiselect(
+    "Escolha as colunas do relatório",
+    options=list(campos_pdf),
+    default=["Nº", "Município", "Central de Emissão", "Tipo de Coleta", "Categoria", "Ano"]
+)
+
+if not colunas_pdf:
+    st.info("Selecione pelo menos uma coluna para gerar o relatório.")
+
+if st.button("Gerar relatório PDF", disabled=not colunas_pdf):
 
     pdf_buffer = BytesIO()
 
@@ -446,29 +468,31 @@ if st.button("Gerar relatório PDF"):
 
     elementos.append(Spacer(1, 12))
 
-    dados_tabela = [[
-        "Nº",
-        "Município",
-        "Central de Emissão",
-        "Tipo de Coleta",
-        "Categoria",
-        "Ano"
-    ]]
+    estilo_celula = styles["BodyText"].clone("CelulaPDF")
+    estilo_celula.fontSize = 9
+    estilo_celula.leading = 11
+    estilo_celula.wordWrap = "CJK"
+
+    estilo_cabecalho = estilo_celula.clone("CabecalhoPDF")
+    estilo_cabecalho.fontName = "Helvetica-Bold"
+    estilo_cabecalho.textColor = colors.whitesmoke
+
+    dados_tabela = [[Paragraph(escape(c), estilo_cabecalho) for c in colunas_pdf]]
 
     for indice, row in df.iterrows():
+        linha = []
+        for coluna in colunas_pdf:
+            campo = campos_pdf[coluna][0]
+            valor = indice if campo is None else row[campo]
+            texto = "" if pd.isna(valor) else str(valor)
+            linha.append(Paragraph(escape(texto), estilo_celula))
+        dados_tabela.append(linha)
 
-        dados_tabela.append([
-            str(indice),
-            str(row["Cidade"]),
-            str(row["Central de Emissão"]),
-            str(row["Forma de coleta"]),
-            str(row["Posto"]),
-            str(row["Ano"])
-        ])
-
+    pesos = [campos_pdf[c][1] for c in colunas_pdf]
+    largura = doc.width - 12
     tabela = Table(
         dados_tabela,
-        colWidths=[40, 170, 170, 140, 140, 60],
+        colWidths=[largura * p / sum(pesos) for p in pesos],
         repeatRows=1
     )
 
