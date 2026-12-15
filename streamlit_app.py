@@ -411,6 +411,7 @@ campos_pdf = {
     "Tipo de Coleta": ("Forma de coleta", 120),
     "Categoria": ("Posto", 120),
     "Ano": ("Ano", 60),
+    "Território de Desenvolvimento": ("Territórios de Desenvolvimento", 160),
     "Localização google maps": ("Localização google maps", 180)
 }
 
