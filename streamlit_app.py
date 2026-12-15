@@ -404,21 +404,74 @@ st.divider()
 
 st.subheader("Relatório PDF")
 
+modalidade_pdf = st.radio(
+    "Tipo de relatório",
+    ["Relatório consolidado", "Municípios atendidos", "Postos de identificação"],
+    horizontal=True
+)
+
+# Usar somente os postos que passaram pelos filtros do dashboard.
+df_pdf = df.sort_values("municipio_normalizado", kind="stable").copy()
+df_pdf["numero_posto"] = range(1, len(df_pdf) + 1)
+
+# A chave normalizada evita contar diferenças de acentuação e caixa como municípios distintos.
+df_municipios = df_pdf[df_pdf["municipio_normalizado"] != ""].copy()
+contagem_municipios = df_municipios.groupby("municipio_normalizado", sort=False).size()
+numeros_municipios = {chave: i for i, chave in enumerate(contagem_municipios.index, 1)}
+df_pdf["numero_municipio"] = df_pdf["municipio_normalizado"].map(numeros_municipios).astype("Int64")
+df_pdf.loc[df_pdf["municipio_normalizado"].duplicated(), "numero_municipio"] = pd.NA
+df_pdf["quantidade_postos"] = df_pdf["municipio_normalizado"].map(contagem_municipios).astype("Int64")
+
 campos_pdf = {
-    "Nº": (None, 40),
-    "Município": ("Cidade", 150),
-    "Central de Emissão": ("Central de Emissão", 150),
-    "Tipo de Coleta": ("Forma de coleta", 120),
-    "Categoria": ("Posto", 120),
-    "Ano": ("Ano", 60),
-    "Território de Desenvolvimento": ("Territórios de Desenvolvimento", 160),
-    "Localização google maps": ("Localização google maps", 180)
+    "Nº Município": ("numero_municipio", 65),
+    "Nº Posto": ("numero_posto", 55),
+    "Município": ("Cidade", 130),
+    "Endereço": ("Endereço", 210),
+    "Quantidade de postos": ("quantidade_postos", 85),
+    "Central de Emissão": ("Central de Emissão", 130),
+    "Tipo de Coleta": ("Forma de coleta", 105),
+    "Categoria": ("Posto", 105),
+    "Ano": ("Ano", 65),
+    "Território de Desenvolvimento": ("Territórios de Desenvolvimento", 145),
+    "Localização google maps": ("Localização google maps", 170)
 }
+
+def valores_distintos(serie):
+    valores = dict.fromkeys(str(v).strip() for v in serie.dropna() if str(v).strip())
+    return "; ".join(valores)
+
+if modalidade_pdf == "Municípios atendidos":
+    # Uma linha por município; campos variáveis listam todos os valores distintos.
+    registros = []
+    for chave, grupo in df_municipios.groupby("municipio_normalizado", sort=False):
+        registro = {
+            "numero_municipio": numeros_municipios[chave],
+            "Cidade": grupo["Cidade"].iloc[0],
+            "quantidade_postos": len(grupo)
+        }
+        for campo in ["Central de Emissão", "Forma de coleta", "Posto", "Ano", "Territórios de Desenvolvimento"]:
+            registro[campo] = valores_distintos(grupo[campo])
+        registros.append(registro)
+    df_relatorio = pd.DataFrame(registros)
+    opcoes_pdf = [c for c in campos_pdf if c not in ("Nº Posto", "Endereço", "Localização google maps")]
+    padrao_pdf = ["Nº Município", "Município", "Quantidade de postos"]
+    st.caption("Uma linha por município. Campos com valores diferentes entre os postos são reunidos na mesma célula.")
+elif modalidade_pdf == "Postos de identificação":
+    df_relatorio = df_pdf
+    opcoes_pdf = [c for c in campos_pdf if c not in ("Nº Município", "Quantidade de postos")]
+    padrao_pdf = ["Nº Posto", "Município", "Endereço", "Tipo de Coleta", "Ano"]
+    st.caption("Uma linha por posto, numerada individualmente.")
+else:
+    df_relatorio = df_pdf
+    opcoes_pdf = [c for c in campos_pdf if c != "Quantidade de postos"]
+    padrao_pdf = ["Nº Município", "Nº Posto", "Município", "Endereço", "Tipo de Coleta", "Ano"]
+    st.caption("Uma linha por posto, com duas numerações. O número do município aparece somente no primeiro posto de cada município.")
 
 colunas_pdf = st.multiselect(
     "Escolha as colunas do relatório",
-    options=list(campos_pdf),
-    default=["Nº", "Município", "Central de Emissão", "Tipo de Coleta", "Categoria", "Ano"]
+    options=opcoes_pdf,
+    default=padrao_pdf,
+    key="colunas_pdf_" + modalidade_pdf
 )
 
 if not colunas_pdf:
@@ -442,7 +495,7 @@ if st.button("Gerar relatório PDF", disabled=not colunas_pdf):
     elementos = []
 
     titulo = Paragraph(
-        "Relatório de Postos de Identificação",
+        modalidade_pdf + " - Postos de Identificação",
         styles["Title"]
     )
 
@@ -450,15 +503,28 @@ if st.button("Gerar relatório PDF", disabled=not colunas_pdf):
 
     elementos.append(Spacer(1, 12))
 
+    total_municipios_pdf = len(contagem_municipios)
+    municipios_multiplos = int((contagem_municipios > 1).sum())
+    digitais_pdf = df_municipios[
+        df_municipios["Forma de coleta"].astype(str).str.contains("digital", case=False, na=False)
+    ]["municipio_normalizado"].nunique()
+    cobertura_pdf = digitais_pdf / total_municipios_pdf * 100 if total_municipios_pdf else 0
+    postos_sem_municipio = len(df_pdf) - len(df_municipios)
+
     filtros_texto = f"""
-    Território: {territorio}<br/>
-    Tipo de posto: {tipo_posto}<br/>
-    Central de emissão: {central}<br/>
-    Categoria do posto: {categoria_posto}<br/>
-    Quantidade total de postos: {len(df)}<br/>
-    Municípios com posto digital: {municipios_digitais} de {TOTAL_MUNICIPIOS_ESTADO}<br/>
-    Cobertura digital estadual: {percentual_digital:.1f}%
+    Território: {escape(str(territorio))}<br/>
+    Tipo de posto: {escape(str(tipo_posto))}<br/>
+    Central de emissão: {escape(str(central))}<br/>
+    Categoria do posto: {escape(str(categoria_posto))}<br/>
+    Total de municípios do Piauí: {TOTAL_MUNICIPIOS_ESTADO}<br/>
+    <b>Municípios atendidos (sem repetição): {total_municipios_pdf}</b><br/>
+    <b>Total de postos: {len(df_pdf)}</b><br/>
+    Municípios com mais de um posto: {municipios_multiplos}<br/>
+    Municípios com posto digital: {digitais_pdf}<br/>
+    Percentual dos municípios do recorte com posto digital: {cobertura_pdf:.1f}%
     """
+    if postos_sem_municipio:
+        filtros_texto += f"<br/>Postos sem município informado: {postos_sem_municipio} (não entram na contagem de municípios)."
 
     filtros = Paragraph(
         filtros_texto,
@@ -480,11 +546,11 @@ if st.button("Gerar relatório PDF", disabled=not colunas_pdf):
 
     dados_tabela = [[Paragraph(escape(c), estilo_cabecalho) for c in colunas_pdf]]
 
-    for indice, row in df.iterrows():
+    for _, row in df_relatorio.iterrows():
         linha = []
         for coluna in colunas_pdf:
             campo = campos_pdf[coluna][0]
-            valor = indice if campo is None else row[campo]
+            valor = row[campo]
             texto = "" if pd.isna(valor) else str(valor)
             linha.append(Paragraph(escape(texto), estilo_celula))
         dados_tabela.append(linha)
@@ -520,7 +586,11 @@ if st.button("Gerar relatório PDF", disabled=not colunas_pdf):
     st.download_button(
         label="Baixar PDF",
         data=pdf_buffer.getvalue(),
-        file_name="relatorio_postos.pdf",
+        file_name={
+            "Relatório consolidado": "relatorio_consolidado.pdf",
+            "Municípios atendidos": "relatorio_municipios.pdf",
+            "Postos de identificação": "relatorio_postos.pdf"
+        }[modalidade_pdf],
         mime="application/pdf"
     )
 
