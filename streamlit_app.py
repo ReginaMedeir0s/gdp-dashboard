@@ -406,7 +406,7 @@ st.subheader("Relatório PDF")
 
 modalidade_pdf = st.radio(
     "Tipo de relatório",
-    ["Relatório consolidado", "Municípios atendidos", "Postos de identificação"],
+    ["Relatório consolidado", "Municípios atendidos", "Unidades de Serviços Digitais"],
     horizontal=True
 )
 
@@ -456,7 +456,7 @@ if modalidade_pdf == "Municípios atendidos":
     opcoes_pdf = [c for c in campos_pdf if c not in ("Nº Posto", "Endereço", "Localização google maps")]
     padrao_pdf = ["Nº Município", "Município", "Quantidade de postos"]
     st.caption("Uma linha por município. Campos com valores diferentes entre os postos são reunidos na mesma célula.")
-elif modalidade_pdf == "Postos de identificação":
+elif modalidade_pdf == "Unidades de Serviços Digitais":
     df_relatorio = df_pdf
     opcoes_pdf = [c for c in campos_pdf if c not in ("Nº Município", "Quantidade de postos")]
     padrao_pdf = ["Nº Posto", "Município", "Endereço", "Tipo de Coleta", "Ano"]
@@ -495,7 +495,7 @@ if st.button("Gerar relatório PDF", disabled=not colunas_pdf):
     elementos = []
 
     titulo = Paragraph(
-        modalidade_pdf + " - Postos de Identificação",
+        (modalidade_pdf if modalidade_pdf == "Unidades de Serviços Digitais" else modalidade_pdf + " - Unidades de Serviços Digitais"),
         styles["Title"]
     )
 
@@ -589,7 +589,7 @@ if st.button("Gerar relatório PDF", disabled=not colunas_pdf):
         file_name={
             "Relatório consolidado": "relatorio_consolidado.pdf",
             "Municípios atendidos": "relatorio_municipios.pdf",
-            "Postos de identificação": "relatorio_postos.pdf"
+            "Unidades de Serviços Digitais": "relatorio_postos.pdf"
         }[modalidade_pdf],
         mime="application/pdf"
     )
