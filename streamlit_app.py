@@ -71,6 +71,9 @@ def carregar_dados():
         errors="coerce"
     )
 
+    # Preservar o ano como texto, inclusive quando houver células vazias.
+    df["Ano"] = df["Ano"].astype("string").fillna("").str.replace(r"^(\d{4})\.0+$", r"\1", regex=True)
+
     return df[
         [
             "Cidade",
@@ -82,7 +85,8 @@ def carregar_dados():
             "Territórios de Desenvolvimento",
             "Central de Emissão",
             "Latitude",
-            "Longitude"
+            "Longitude",
+            "Ano"
         ]
     ]
 
@@ -448,7 +452,7 @@ if st.button("Gerar relatório PDF"):
         "Central de Emissão",
         "Tipo de Coleta",
         "Categoria",
-        "Localização google maps"
+        "Ano"
     ]]
 
     for indice, row in df.iterrows():
@@ -458,13 +462,14 @@ if st.button("Gerar relatório PDF"):
             str(row["Cidade"]),
             str(row["Central de Emissão"]),
             str(row["Forma de coleta"]),
-            str(row["Posto"])
-            
+            str(row["Posto"]),
+            str(row["Ano"])
         ])
 
     tabela = Table(
         dados_tabela,
-        colWidths=[40, 170, 170, 140, 140]
+        colWidths=[40, 170, 170, 140, 140, 60],
+        repeatRows=1
     )
 
     tabela.setStyle(TableStyle([
